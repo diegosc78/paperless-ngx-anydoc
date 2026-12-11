@@ -1,0 +1,9 @@
+# Disposable: recreated by `make apply`
+/build/
+/.venv-build/
+
+# Real deployment secrets never go in git (the .example file does)
+/deploy/docker-compose.env
+
+__pycache__/
+*.pyc

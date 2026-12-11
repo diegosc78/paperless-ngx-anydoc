@@ -1,0 +1,25 @@
+# Upstream paths the fork depends on. `make report` prints what upstream changed
+# in them between the previous and the new release. If one of these changes,
+# re-read the diff before trusting a green test run.
+
+# Parser contract + registry hook (our anydoc.py implements ParserProtocol)
+src/paperless/parsers/__init__.py
+src/paperless/parsers/registry.py
+src/paperless/parsers/utils.py
+# Simplest upstream parser: the reference when the protocol changes
+src/paperless/parsers/text.py
+src/paperless/parsers/tika.py
+# Symbols anydoc.py imports from upstream
+src/documents/parsers.py
+src/paperless/config.py
+src/paperless/models.py
+src/paperless/version.py
+# Settings (we add ANYDOC_* next to the Tika settings)
+src/paperless/settings
+# Test helpers our tests reuse
+src/paperless/tests/parsers/conftest.py
+src/paperless_testing
+# Packaging / runtime
+Dockerfile
+docker
+pyproject.toml

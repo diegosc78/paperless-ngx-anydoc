@@ -1,0 +1,88 @@
+# PERSONAL DEPLOYMENT of the fork image (upstream's docker-compose.mariadb.yml + our
+# image + a Gotenberg sidecar for office -> PDF previews). Not an upstream file, so
+# it never conflicts. Setup:
+#   cp docker-compose.env.example docker-compose.env   # then set PAPERLESS_SECRET_KEY
+#   (edit PAPERLESS_TAG in .env after each `make image`)
+#   docker compose up -d
+# After an upstream upgrade run `make report` and compare against upstream's
+# docker/compose/docker-compose.mariadb.yml in build/ (FORK.md, 'Despliegue').
+# Docker Compose file for running paperless from the Docker Hub.
+# This file contains everything paperless needs to run.
+# Paperless supports amd64, arm and arm64 hardware.
+#
+# All compose files of paperless configure paperless in the following way:
+#
+# - Paperless is (re)started on system boot, if it was running before shutdown.
+# - Docker volumes for storing data are managed by Docker.
+# - Folders for importing and exporting files are created in the same directory
+#   as this file and mounted to the correct folders inside the container.
+# - Paperless listens on port 8000.
+#
+# In addition to that, this Docker Compose file adds the following optional
+# configurations:
+#
+# - Instead of SQLite (default), MariaDB is used as the database server.
+#
+# To install and update paperless with this file, do the following:
+#
+# - Copy this file as 'docker-compose.yml' and the files 'docker-compose.env'
+#   and '.env' into a folder.
+# - Run 'docker compose pull'.
+# - Run 'docker compose up -d'.
+#
+# For more extensive installation and update instructions, refer to the
+# documentation.
+services:
+  broker:
+    image: docker.io/valkey/valkey:9-alpine
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+  db:
+    image: docker.io/library/mariadb:12
+    restart: unless-stopped
+    volumes:
+      - dbdata:/var/lib/mysql
+    environment:
+      MARIADB_DATABASE: paperless
+      MARIADB_USER: paperless
+      MARIADB_PASSWORD: paperless
+      MARIADB_ROOT_PASSWORD: paperless
+  webserver:
+    image: docker.io/ponte124/paperless-ngx:${PAPERLESS_TAG:?set PAPERLESS_TAG in deploy/.env}
+    restart: unless-stopped
+    depends_on:
+      - db
+      - broker
+    ports:
+      - "8000:8000"
+    volumes:
+      - data:/usr/src/paperless/data
+      - media:/usr/src/paperless/media
+      - ./export:/usr/src/paperless/export
+      - ./consume:/usr/src/paperless/consume
+    env_file: docker-compose.env
+    environment:
+      PAPERLESS_REDIS: redis://broker:6379
+      PAPERLESS_DBENGINE: mariadb
+      PAPERLESS_DBHOST: db
+      PAPERLESS_DBUSER: paperless # only needed if non-default username
+      PAPERLESS_DBPASS: paperless # only needed if non-default password
+      PAPERLESS_DBPORT: 3306
+  gotenberg:
+    # Keep on 8.x: Gotenberg 9 renamed the 'pdfa' form field and neither gotenberg-client nor
+    # paperless-ngx (which pins 8.38) supports it yet, so previews silently stop working.
+    # Re-test newer majors with: make live GOTENBERG_IMAGE=docker.io/gotenberg/gotenberg:<tag>
+    image: docker.io/gotenberg/gotenberg:8.40
+    restart: unless-stopped
+    # The gotenberg chromium route is used to convert .eml files. We do not
+    # want to allow external content like tracking pixels or even javascript.
+    command:
+      - "gotenberg"
+      - "--chromium-disable-javascript=true"
+      - "--chromium-allow-list=file:///tmp/.*"
+volumes:
+  data:
+  media:
+  dbdata:
+  redisdata:

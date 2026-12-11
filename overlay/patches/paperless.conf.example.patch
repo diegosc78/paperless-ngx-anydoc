@@ -1,0 +1,17 @@
+diff --git a/paperless.conf.example b/paperless.conf.example
+index 975a0acc2526dbdd39c913df159e295c79a7f425..8c5267a4852105ea7edab5bb2ffe0236c2ebbc6d 100644
+--- a/paperless.conf.example
++++ b/paperless.conf.example
+@@ -86,3 +86,12 @@ PAPERLESS_SECRET_KEY=change-me
+ #PAPERLESS_TIKA_ENABLED=false
+ #PAPERLESS_TIKA_ENDPOINT=http://localhost:9998
+ #PAPERLESS_TIKA_GOTENBERG_ENDPOINT=http://localhost:3000
++
++# Native document parsing (anydoc + pdf-inspector)
++# Converts office documents and text-based PDFs to text in-process, without
++# the Tika container. The Gotenberg endpoint is optional: when set, office
++# documents also get a PDF rendition for frontend preview. Set it to an empty
++# value to disable PDF rendering entirely.
++
++#PAPERLESS_ANYDOC_ENABLED=false
++#PAPERLESS_ANYDOC_GOTENBERG_ENDPOINT=http://localhost:3000

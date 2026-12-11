@@ -1,0 +1,7 @@
+# Extra Python dependencies of the fork, one per line. `make apply` runs `uv add`
+# with these on top of the upstream tree, so pyproject.toml and uv.lock are
+# GENERATED and never patched by hand (they conflict on almost every upstream release).
+#
+# Ranges are bounded on purpose: both libraries are young and move fast.
+firecrawl-anydoc>=0.2.5,<0.3
+pdf-inspector>=1.27.2,<2
